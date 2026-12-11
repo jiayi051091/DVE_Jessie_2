@@ -1,0 +1,555 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <title>DockMate</title>
+  <meta charset="utf-8">
+  <meta name="description" content="DockMate 3D Model">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link type="text/css" href="./styles.css" rel="stylesheet"/>
+
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .site-header {
+      flex-shrink: 0;
+      border: 3px solid #B7E3F4;
+      border-radius: 12px;
+      background-color: #F5FCFF;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .site-header h1 {
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 0;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      gap: 12px;
+    }
+
+    model-viewer {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      background-color: #f5f5f5;
+    }
+
+    /* HOTSPOTS */
+
+    .Hotspot {
+      display: block !important;
+      visibility: visible !important;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid white;
+      background-color: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+
+    .HotspotAnnotation {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: white;
+      color: black;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .Hotspot:hover .HotspotAnnotation,
+    .Hotspot:focus-visible .HotspotAnnotation {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* AR */
+
+    #ar-button {
+      background-color: white;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    #ar-prompt {
+      display: none;
+    }
+
+    /* CONTROLS */
+
+    .controls-panel {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      padding-left: 5%;
+    }
+
+    .control-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    h3 {
+      font-size: 22px;
+      margin: 0;
+      text-align: left;
+    }
+
+    /* COLOUR VARIATIONS */
+
+    .color-options {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .color-circle {
+      appearance: none;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      padding: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #cccccc;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+
+    .color-circle.blue {
+      background-color: #2455D6;
+    }
+
+    .color-circle.white {
+      background-color: #FFFFFF;
+      border-color: #999999;
+    }
+
+    .color-circle.black {
+      background-color: #000000;
+    }
+
+    .color-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .color-circle:focus-visible {
+      outline: 3px solid #8BCBE8;
+      outline-offset: 3px;
+    }
+
+    /* ANIMATION AND VIEW BUTTONS */
+
+    .animation-buttons,
+    .view-buttons {
+      display: flex;
+      width: 90%;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .animation-buttons button,
+    .view-buttons button {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      height: 60px;
+      padding: 8px;
+      border: 2px solid #B7E3F4;
+      border-radius: 10px;
+      background-color: #F5FCFF;
+      font-size: 16px;
+      cursor: pointer;
+      white-space: normal;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+
+    .animation-buttons button:hover,
+    .view-buttons button:hover {
+      background-color: #B7E3F4;
+      transform: scale(1.03);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-height: 650px) {
+      .site-header h1 {
+        font-size: 28px;
+      }
+
+      .controls-panel {
+        gap: 18px;
+      }
+
+      .control-section {
+        gap: 10px;
+      }
+
+      h3 {
+        font-size: 18px;
+      }
+
+      .color-circle {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+      }
+
+      .animation-buttons button,
+      .view-buttons button {
+        height: 48px;
+        padding: 6px 4px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+        gap: 6px;
+      }
+
+      .site-header h1 {
+        font-size: 28px;
+      }
+
+      .main-layout {
+        gap: 8px;
+      }
+
+      .controls-panel {
+        gap: 18px;
+        padding-left: 0;
+      }
+
+      .control-section {
+        gap: 10px;
+      }
+
+      h3 {
+        font-size: 15px;
+      }
+
+      .color-options {
+        gap: 8px;
+      }
+
+      .color-circle {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+      }
+
+      .animation-buttons,
+      .view-buttons {
+        width: 100%;
+        gap: 5px;
+      }
+
+      .animation-buttons button,
+      .view-buttons button {
+        height: 45px;
+        padding: 5px 2px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <h1>DOCKMATE</h1>
+  </header>
+
+  <main class="main-layout">
+
+    <!-- 3D MODEL -->
+
+    <model-viewer
+      id="model"
+      src="DVE_Assignment_2_final.glb"
+      ar
+      ar-modes="scene-viewer webxr quick-look"
+      camera-controls
+      min-camera-orbit="auto auto 0.8m"
+      max-camera-orbit="auto auto 5m"
+      tone-mapping="neutral"
+      poster="poster.png"
+      shadow-intensity="1"
+      animation-name="A">
+
+      <!-- HOTSPOT 1: TOP -->
+      <!-- Attached to Blender object Top001 -->
+
+      <button class="Hotspot"
+        slot="hotspot-1"
+        data-surface="6 0 7032 7033 7034 0.634 0.019 0.347"
+        data-visibility-attribute="visible">
+
+        <div class="HotspotAnnotation">
+          Top
+        </div>
+      </button>
+
+
+      <!-- HOTSPOT 2: CAP -->
+      <!-- Attached to Blender object Open -->
+
+      <button class="Hotspot"
+        slot="hotspot-2"
+        data-surface="3 0 4581 4582 4583 0.035 0.965 0.000"
+        data-visibility-attribute="visible">
+
+        <div class="HotspotAnnotation">
+          Cap
+        </div>
+      </button>
+
+
+      <!-- HOTSPOT 3: TOOLS STORAGE -->
+      <!-- Attached to Blender object Bottom -->
+
+      <button class="Hotspot"
+        slot="hotspot-3"
+        data-surface="0 0 5259 5260 5261 0.499 0.343 0.158"
+        data-visibility-attribute="visible">
+
+        <div class="HotspotAnnotation">
+          Tools storage
+        </div>
+      </button>
+
+
+      <!-- AR BUTTON -->
+
+      <button slot="ar-button" id="ar-button">
+        View in your space
+      </button>
+
+      <div id="ar-prompt">
+        <img src="ar_hand_prompt.png" alt="AR hand prompt">
+      </div>
+
+    </model-viewer>
+
+
+    <!-- RIGHT SIDE CONTROLS -->
+
+    <div class="controls-panel">
+
+      <!-- COLOUR VARIATIONS -->
+
+      <div class="control-section">
+
+        <h3>Colour Variations</h3>
+
+        <div class="color-options">
+
+          <button class="color-circle blue"
+            onclick="Blue()"
+            aria-label="Blue"
+            title="Blue"></button>
+
+          <button class="color-circle white"
+            onclick="White()"
+            aria-label="White"
+            title="White"></button>
+
+          <button class="color-circle black"
+            onclick="Black()"
+            aria-label="Black"
+            title="Black"></button>
+
+        </div>
+      </div>
+
+
+      <!-- ANIMATIONS AND VIEWS -->
+
+      <div class="control-section">
+
+        <h3>Animations</h3>
+
+        <div class="animation-buttons">
+
+          <button onclick="AnimationA()">Top</button>
+
+          <button onclick="AnimationB()">Explode</button>
+
+          <button onclick="AnimationC()">Split</button>
+
+          <button onclick="PauseAnimation()">Pause</button>
+
+        </div>
+
+
+        <h3>Views</h3>
+
+        <div class="view-buttons">
+
+          <button onclick="TopView()">Top View</button>
+
+          <button onclick="FrontView()">Front View</button>
+
+          <button onclick="LeftView()">Left View</button>
+
+          <button onclick="RightView()">Right View</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <script>
+
+    // COLOUR VARIATIONS
+
+    function Blue() {
+      document.getElementById('model').variantName = 'V1';
+    }
+
+    function White() {
+      document.getElementById('model').variantName = 'V3';
+    }
+
+    function Black() {
+      document.getElementById('model').variantName = 'V2';
+    }
+
+
+    // ANIMATIONS
+
+    function playAnimation(animation) {
+
+      const model = document.getElementById('model');
+
+      if (!model.availableAnimations.includes(animation)) {
+
+        console.error(
+          'Animation "' + animation + '" was not found.',
+          'Available animations:',
+          model.availableAnimations
+        );
+
+        return;
+      }
+
+      model.animationName = animation;
+      model.play();
+    }
+
+
+    function AnimationA() {
+      playAnimation('A');
+    }
+
+    function AnimationB() {
+      playAnimation('B');
+    }
+
+    function AnimationC() {
+      playAnimation('C');
+    }
+
+
+    // PAUSE ANIMATION
+
+    function PauseAnimation() {
+      document.getElementById('model').pause();
+    }
+
+
+    // PRODUCT VIEWS
+
+    function TopView() {
+      const model = document.getElementById('model');
+      model.cameraOrbit = '0deg 0deg auto';
+    }
+
+    function FrontView() {
+      const model = document.getElementById('model');
+      model.cameraOrbit = '0deg 90deg auto';
+    }
+
+    function LeftView() {
+      const model = document.getElementById('model');
+      model.cameraOrbit = '-90deg 90deg auto';
+    }
+
+    function RightView() {
+      const model = document.getElementById('model');
+      model.cameraOrbit = '90deg 90deg auto';
+    }
+
+
+    // CHECK AVAILABLE ANIMATIONS
+
+    const modelViewer = document.getElementById('model');
+
+    modelViewer.addEventListener('load', () => {
+
+      console.log(
+        'Available animations:',
+        modelViewer.availableAnimations
+      );
+
+      console.log('DockMate model loaded successfully.');
+
+    });
+
+  </script>
+
+</body>
+</html>
